@@ -77,7 +77,7 @@ final class WebTokenProvider implements JWSProvider, Loggable
     {
         $this->logger->debug('Computing the JWS');
         $payload = json_encode($claims, JSON_THROW_ON_ERROR);
-        $jws = $this->jwsBuilder->create()
+        $jws = $this->jwsBuilder
             ->withPayload($payload)
             ->addSignature($this->signatureKey, [
                 'typ' => 'JWT',
