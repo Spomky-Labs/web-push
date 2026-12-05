@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace WebPush\Tests\Library\Unit;
 
+use DateTime;
+use DateTimeImmutable;
+use DateTimeInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use WebPush\DeclarativeAction;
 use WebPush\DeclarativeMessage;
 use WebPush\Exception\ValidationException;
 use function json_encode;
+use function sprintf;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
@@ -73,7 +78,7 @@ final class DeclarativeMessageTest extends TestCase
         );
         $message = DeclarativeMessage::create('TITLE', 'https://example.com/page', 'BODY')
             ->withTag('TAG')
-            ->withTimestamp(1_604_141_464)
+            ->withTimestamp(1_604_141_464_123)
             ->withLang('en-GB')
             ->withImage('https://image.svg')
             ->withBadge('BADGE')
@@ -92,7 +97,7 @@ final class DeclarativeMessageTest extends TestCase
         ;
 
         static::assertSame('BODY', $message->getBody());
-        static::assertSame(1_604_141_464, $message->getTimestamp());
+        static::assertSame(1_604_141_464_123, $message->getTimestamp());
         static::assertSame('TAG', $message->getTag());
         static::assertSame('rtl', $message->getDir());
         static::assertSame([$action], $message->getActions());
@@ -103,7 +108,7 @@ final class DeclarativeMessageTest extends TestCase
         static::assertTrue($message->isMutable());
         static::assertSame(12, $message->getAppBadge());
 
-        $expectedJson = '{"web_push":8030,"notification":{"title":"TITLE","navigate":"https://example.com/page","body":"BODY","dir":"rtl","lang":"en-GB","tag":"TAG","image":"https://image.svg","icon":"https://icon.ico","badge":"BADGE","vibrate":[300,10,200],"timestamp":1604141464,"renotify":true,"silent":true,"requireInteraction":true,"data":{"foo":"BAR"},"actions":[{"action":"A","title":"T","navigate":"https://example.com/action","icon":"https://example.com/action.ico"}]},"mutable":true,"app_badge":"12"}';
+        $expectedJson = '{"web_push":8030,"notification":{"title":"TITLE","navigate":"https://example.com/page","body":"BODY","dir":"rtl","lang":"en-GB","tag":"TAG","image":"https://image.svg","icon":"https://icon.ico","badge":"BADGE","vibrate":[300,10,200],"timestamp":1604141464123,"renotify":true,"silent":true,"requireInteraction":true,"data":{"foo":"BAR"},"actions":[{"action":"A","title":"T","navigate":"https://example.com/action","icon":"https://example.com/action.ico"}]},"mutable":true,"app_badge":"12"}';
         static::assertSame($expectedJson, $message->toString());
     }
 
@@ -156,8 +161,63 @@ final class DeclarativeMessageTest extends TestCase
     public function theApplicationBadgeShallNotBeNegative(): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('The application badge shall be a positive integer.');
+        $this->expectExceptionMessage('The application badge shall not be negative.');
 
         DeclarativeMessage::create('TITLE', 'https://example.com/page')->withAppBadge(-1);
+    }
+
+    #[Test]
+    public function theApplicationBadgeCanBeCleared(): void
+    {
+        $message = DeclarativeMessage::create('TITLE', 'https://example.com/page')->withAppBadge(0);
+
+        static::assertSame(0, $message->getAppBadge());
+        static::assertSame(
+            '{"web_push":8030,"notification":{"title":"TITLE","navigate":"https://example.com/page"},"app_badge":"0"}',
+            $message->toString()
+        );
+    }
+
+    #[Test]
+    #[DataProvider('timestamps')]
+    public function theTimestampIsANumberOfMilliseconds(int|DateTimeInterface $timestamp, int $expectedTimestamp): void
+    {
+        $message = DeclarativeMessage::create('TITLE', 'https://example.com/page')->withTimestamp($timestamp);
+
+        static::assertSame($expectedTimestamp, $message->getTimestamp());
+        static::assertSame(
+            sprintf(
+                '{"web_push":8030,"notification":{"title":"TITLE","navigate":"https://example.com/page","timestamp":%d}}',
+                $expectedTimestamp
+            ),
+            $message->toString()
+        );
+    }
+
+    /**
+     * @return iterable<string, array{timestamp: int|DateTimeInterface, expectedTimestamp: int}>
+     */
+    public static function timestamps(): iterable
+    {
+        yield 'integer' => [
+            'timestamp' => 1_604_141_464_123,
+            'expectedTimestamp' => 1_604_141_464_123,
+        ];
+        yield 'immutable date with milliseconds' => [
+            'timestamp' => new DateTimeImmutable('2020-10-31T10:51:04.123+00:00'),
+            'expectedTimestamp' => 1_604_141_464_123,
+        ];
+        yield 'mutable date in another time zone' => [
+            'timestamp' => new DateTime('2020-10-31T11:51:04.123+01:00'),
+            'expectedTimestamp' => 1_604_141_464_123,
+        ];
+        yield 'microseconds are truncated' => [
+            'timestamp' => new DateTimeImmutable('2020-10-31T10:51:04.123999+00:00'),
+            'expectedTimestamp' => 1_604_141_464_123,
+        ];
+        yield 'date without fraction of a second' => [
+            'timestamp' => new DateTimeImmutable('@1604141464'),
+            'expectedTimestamp' => 1_604_141_464_000,
+        ];
     }
 }

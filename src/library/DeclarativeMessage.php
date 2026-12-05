@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WebPush;
 
+use DateTimeInterface;
 use JsonSerializable;
 use WebPush\Exception\ValidationException;
 use function count;
@@ -32,13 +33,13 @@ final class DeclarativeMessage implements JsonSerializable
     public const WEB_PUSH = 8030;
 
     /**
-     * @var array<int, DeclarativeAction>
+     * @var list<DeclarativeAction>
      */
     private array $actions = [];
 
     private mixed $data = null;
 
-    private ?string $dir = null; // = auto
+    private ?string $dir = null;
 
     private ?string $badge = null;
 
@@ -59,12 +60,15 @@ final class DeclarativeMessage implements JsonSerializable
     private ?int $timestamp = null;
 
     /**
-     * @var array<int, int>|null
+     * @var list<int>|null
      */
     private ?array $vibrate = null;
 
     private ?bool $mutable = null;
 
+    /**
+     * @var int<0, max>|null
+     */
     private ?int $appBadge = null;
 
     public function __construct(
@@ -87,7 +91,7 @@ final class DeclarativeMessage implements JsonSerializable
     }
 
     /**
-     * @return array<int, DeclarativeAction>
+     * @return list<DeclarativeAction>
      */
     public function getActions(): array
     {
@@ -165,7 +169,7 @@ final class DeclarativeMessage implements JsonSerializable
     }
 
     /**
-     * @return array<int, int>|null
+     * @return list<int>|null
      */
     public function getVibrate(): ?array
     {
@@ -177,6 +181,9 @@ final class DeclarativeMessage implements JsonSerializable
         return $this->mutable;
     }
 
+    /**
+     * @return int<0, max>|null
+     */
     public function getAppBadge(): ?int
     {
         return $this->appBadge;
@@ -315,9 +322,14 @@ final class DeclarativeMessage implements JsonSerializable
         return $this;
     }
 
-    public function withTimestamp(int $timestamp): self
+    /**
+     * An integer is a number of milliseconds since the Unix epoch.
+     */
+    public function withTimestamp(int|DateTimeInterface $timestamp): self
     {
-        $this->timestamp = $timestamp;
+        $this->timestamp = $timestamp instanceof DateTimeInterface
+            ? $timestamp->getTimestamp() * 1000 + (int) $timestamp->format('v')
+            : $timestamp;
 
         return $this;
     }
@@ -351,11 +363,13 @@ final class DeclarativeMessage implements JsonSerializable
      * Number of items displayed on the application badge. `0` clears the badge.
      *
      * This member is not part of the Push API specification yet, but it is supported by Safari.
+     *
+     * @param int<0, max> $appBadge
      */
     public function withAppBadge(int $appBadge): self
     {
         if ($appBadge < 0) {
-            throw new ValidationException('The application badge shall be a positive integer.');
+            throw new ValidationException('The application badge shall not be negative.');
         }
         $this->appBadge = $appBadge;
 
