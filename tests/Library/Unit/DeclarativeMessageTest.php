@@ -158,6 +158,30 @@ final class DeclarativeMessageTest extends TestCase
     }
 
     #[Test]
+    public function theNavigationUrlShallNotBeBlank(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('The navigation URL shall not be empty.');
+
+        DeclarativeMessage::create('TITLE', ' ');
+    }
+
+    #[Test]
+    public function theVibrationPatternIsAList(): void
+    {
+        $message = DeclarativeMessage::create('TITLE', 'https://example.com/page')->vibrate(...[
+            'first' => 300,
+            'second' => 10,
+        ]);
+
+        static::assertSame([300, 10], $message->getVibrate());
+        static::assertSame(
+            '{"web_push":8030,"notification":{"title":"TITLE","navigate":"https://example.com/page","vibrate":[300,10]}}',
+            $message->toString()
+        );
+    }
+
+    #[Test]
     public function theApplicationBadgeShallNotBeNegative(): void
     {
         $this->expectException(ValidationException::class);

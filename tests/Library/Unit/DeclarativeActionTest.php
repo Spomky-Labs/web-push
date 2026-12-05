@@ -87,5 +87,17 @@ final class DeclarativeActionTest extends TestCase
             'navigate' => '',
             'expectedMessage' => 'The navigation URL shall not be empty.',
         ];
+        yield 'blank title' => [
+            'action' => 'ACTION',
+            'title' => ' ',
+            'navigate' => 'https://example.com/action',
+            'expectedMessage' => 'The title shall not be empty.',
+        ];
+        yield 'blank navigation URL' => [
+            'action' => 'ACTION',
+            'title' => 'TITLE',
+            'navigate' => ' ',
+            'expectedMessage' => 'The navigation URL shall not be empty.',
+        ];
     }
 }
