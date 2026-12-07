@@ -18,7 +18,7 @@ If you know of a publicly disclosed security vulnerability for Web-Push, please 
 
 **IMPORTANT: Do not file public issues on GitHub for security vulnerabilities**
 
-To report a vulnerability or a security-related issue, please email the private address security@spomky-labs.com with the details of the vulnerability.
+To report a vulnerability or a security-related issue, please use the [private vulnerability reporting form](https://github.com/Spomky-Labs/web-push/security/advisories/new), or email the private address security@spomky-labs.com with the details of the vulnerability.
 The email will be fielded by the Web-Push Security Team, which is made up of the Web-Push maintainers who have committer and release permissions.
 Do not report non-security-impacting bugs through this channel. Use [GitHub issues](https://github.com/Spomky-Labs/web-push/issues/new/choose) instead.
 
