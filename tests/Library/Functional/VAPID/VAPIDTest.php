@@ -40,7 +40,7 @@ final class VAPIDTest extends TestCase
 
         $vapidHeader = $requestData->getHeaders()['Authorization'];
         static::assertStringStartsWith('vapid t=', $vapidHeader);
-        $tokenPayload = mb_substr((string) $vapidHeader, 45);
+        $tokenPayload = mb_substr($vapidHeader, 45);
         $position = mb_strpos($tokenPayload, '.');
         $tokenPayload = mb_substr($tokenPayload, 0, $position === false ? null : $position);
         $tokenPayload = Base64Url::decode($tokenPayload);
