@@ -28,7 +28,6 @@
         "lcobucci/jwt": "^4.3|^5.0",
         "matthiasnoback/symfony-config-test": "^4.2|^5.0|^6.0",
         "matthiasnoback/symfony-dependency-injection-test": "^4.2|^5.0|^6.0",
-        "roave/security-advisories": "dev-latest",
         "symfony/cache": "^6.2|^7.0|^8.0",
         "symfony/clock": "^6.2|^7.0|^8.0",
         "symfony/http-client": "^6.2|^7.0|^8.0",
